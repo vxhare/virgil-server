@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  virgil-server:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://virgil:virgil@db/virgil
+      - SECRET_KEY=${SECRET_KEY:-change-me}
+      - ADMIN_API_KEY=${ADMIN_API_KEY:-change-me}
+      - AZURE_SPEECH_KEY=${AZURE_SPEECH_KEY}
+      - AZURE_SPEECH_REGION=${AZURE_SPEECH_REGION:-eastus}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - LATEST_VERSION=${LATEST_VERSION:-0.1.0}
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=virgil
+      - POSTGRES_PASSWORD=virgil
+      - POSTGRES_DB=virgil
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
